@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考勤规则配置</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .punch-mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-card {
+            flex: 1;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .mode-card:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+        
+        .mode-card.active {
+            border-color: #667eea;
+            background-color: #667eea;
+            color: white;
+        }
+        
+        .mode-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .mode-card p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .time-rules {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .time-rule {
+            background: white;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .time-rule:last-child {
+            margin-bottom: 0;
+        }
+        
+        .time-rule-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .time-rule-header input[type="text"] {
+            margin-left: 10px;
+            flex: 1;
+        }
+        
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .preset-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e1e5e9;
+        }
+        
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .tolerance-setting {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .tolerance-setting label {
+            display: inline-block;
+            margin-right: 10px;
+            margin-bottom: 0;
+        }
+        
+        .tolerance-setting input {
+            width: 80px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>考勤规则配置</h1>
+            <p>设置不同班组的打卡时间和规则</p>
+        </div>
+        
+        <div class="content">
+            <div id="alert-container"></div>
+            
+            <form id="attendance-form">
+                <div class="form-group">
+                    <label for="group_name">班组名称</label>
+                    <input type="text" id="group_name" name="group_name" required placeholder="请输入班组名称">
+                </div>
+                
+                <div class="form-group">
+                    <label>选择打卡模式</label>
+                    <div class="punch-mode-selector">
+                        <div class="mode-card" data-mode="3">
+                            <h3>三次打卡</h3>
+                            <p>早班、中班、晚班<br>各一次打卡</p>
+                        </div>
+                        <div class="mode-card" data-mode="4">
+                            <h3>四次打卡</h3>
+                            <p>早晚各一次<br>中午两次打卡</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="preset-buttons">
+                    <button type="button" class="btn btn-outline" onclick="loadPreset('three')">加载三次打卡模板</button>
+                    <button type="button" class="btn btn-outline" onclick="loadPreset('four')">加载四次打卡模板</button>
+                </div>
+                
+                <div class="time-rules">
+                    <h3 style="margin-bottom: 20px; color: #333;">打卡时间设置</h3>
+                    <div id="time-rules-container">
+                        <!-- 动态生成的时间规则 -->
+                    </div>
+                </div>
+                
+                <div class="tolerance-setting">
+                    <label for="tolerance_minutes">容错时间:</label>
+                    <input type="number" id="tolerance_minutes" name="tolerance_minutes" value="15" min="0" max="60">
+                    <span>分钟 (允许提前或延迟打卡的时间)</span>
+                </div>
+                
+                <div class="actions">
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">重置</button>
+                    <button type="submit" class="btn btn-primary">保存配置</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 3;
+        let currentConfig = null;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCurrentConfig();
+            bindEvents();
+        });
+        
+        function bindEvents() {
+            // 打卡模式选择
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    selectMode(parseInt(this.dataset.mode));
+                });
+            });
+            
+            // 表单提交
+            document.getElementById('attendance-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveConfig();
+            });
+        }
+        
+        function selectMode(mode) {
+            currentMode = mode;
+            
+            // 更新UI
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            
+            // 生成对应的时间规则表单
+            generateTimeRules(mode);
+        }
+        
+        function generateTimeRules(mode) {
+            const container = document.getElementById('time-rules-container');
+            container.innerHTML = '';
+            
+            let rules = [];
+            if (mode === 3) {
+                rules = [
+                    { type: 'morning', name: '早班', start: '08:00', end: '09:00' },
+                    { type: 'afternoon', name: '中班', start: '13:00', end: '14:00' },
+                    { type: 'overtime', name: '晚班', start: '18:00', end: '19:00' }
+                ];
+            } else {
+                rules = [
+                    { type: 'morning_in', name: '早班上班', start: '08:00', end: '09:00' },
+                    { type: 'noon_out', name: '中午下班', start: '12:00', end: '12:30' },
+                    { type: 'noon_in', name: '中午上班', start: '13:30', end: '14:00' },
+                    { type: 'evening_out', name: '晚班下班', start: '18:00', end: '19:00' }
+                ];
+            }
+            
+            rules.forEach((rule, index) => {
+                const ruleDiv = document.createElement('div');
+                ruleDiv.className = 'time-rule';
+                ruleDiv.innerHTML = `
+                    <div class="time-rule-header">
+                        <span style="font-weight: 600; color: #667eea;">${rule.name}</span>
+                        <input type="text" name="rule_names[]" value="${rule.name}" placeholder="自定义名称">
+                    </div>
+                    <div class="time-inputs">
+                        <div>
+                            <label>开始时间</label>
+                            <input type="time" name="start_times[]" value="${rule.start}" required>
+                        </div>
+                        <div>
+                            <label>结束时间</label>
+                            <input type="time" name="end_times[]" value="${rule.end}" required>
+                        </div>
+                        <div>
+                            <label>
+                                <input type="checkbox" name="required[]" value="${index}" checked>
+                                必须打卡
+                            </label>
+                        </div>
+                    </div>
+                    <input type="hidden" name="rule_types[]" value="${rule.type}">
+                `;
+                container.appendChild(ruleDiv);
+            });
+        }
+        
+        function loadPreset(type) {
+            if (type === 'three') {
+                selectMode(3);
+                document.getElementById('group_name').value = '标准班组（三次打卡）';
+            } else {
+                selectMode(4);
+                document.getElementById('group_name').value = '标准班组（四次打卡）';
+            }
+            document.getElementById('tolerance_minutes').value = 15;
+        }
+        
+        function loadCurrentConfig() {
+            // 模拟加载当前配置
+            fetch('/attendance/config', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.punch_mode) {
+                    currentConfig = data;
+                    populateForm(data);
+                } else {
+                    // 默认加载3次打卡模式
+                    loadPreset('three');
+                }
+            })
+            .catch(error => {
+                console.error('加载配置失败:', error);
+                loadPreset('three');
+            });
+        }
+        
+        function populateForm(config) {
+            document.getElementById('group_name').value = config.group_name || '';
+            document.getElementById('tolerance_minutes').value = config.tolerance_minutes || 15;
+            
+            selectMode(config.punch_mode);
+            
+            // 等待DOM更新后填充时间规则
+            setTimeout(() => {
+                const ruleNames = document.querySelectorAll('[name="rule_names[]"]');
+                const startTimes = document.querySelectorAll('[name="start_times[]"]');
+                const endTimes = document.querySelectorAll('[name="end_times[]"]');
+                const requiredBoxes = document.querySelectorAll('[name="required[]"]');
+                
+                config.rules.forEach((rule, index) => {
+                    if (ruleNames[index]) ruleNames[index].value = rule.name;
+                    if (startTimes[index]) startTimes[index].value = rule.start_time;
+                    if (endTimes[index]) endTimes[index].value = rule.end_time;
+                    if (requiredBoxes[index]) requiredBoxes[index].checked = rule.required;
+                });
+            }, 100);
+        }
+        
+        function saveConfig() {
+            const formData = collectFormData();
+            
+            if (!validateFormData(formData)) {
+                return;
+            }
+            
+            showAlert('正在保存配置...', 'info');
+            
+            fetch('/attendance/config', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 1) {
+                    showAlert('配置保存成功！', 'success');
+                    currentConfig = formData;
+                } else {
+                    showAlert('保存失败：' + data.info, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('保存失败:', error);
+                showAlert('保存失败，请检查网络连接', 'error');
+            });
+        }
+        
+        function collectFormData() {
+            const groupName = document.getElementById('group_name').value;
+            const toleranceMinutes = parseInt(document.getElementById('tolerance_minutes').value);
+            
+            const ruleNames = Array.from(document.querySelectorAll('[name="rule_names[]"]')).map(el => el.value);
+            const ruleTypes = Array.from(document.querySelectorAll('[name="rule_types[]"]')).map(el => el.value);
+            const startTimes = Array.from(document.querySelectorAll('[name="start_times[]"]')).map(el => el.value);
+            const endTimes = Array.from(document.querySelectorAll('[name="end_times[]"]')).map(el => el.value);
+            const requiredBoxes = Array.from(document.querySelectorAll('[name="required[]"]'));
+            
+            const rules = ruleTypes.map((type, index) => ({
+                type: type,
+                name: ruleNames[index],
+                start_time: startTimes[index],
+                end_time: endTimes[index],
+                required: requiredBoxes[index] ? requiredBoxes[index].checked : true
+            }));
+            
+            return {
+                punch_mode: currentMode,
+                group_name: groupName,
+                rules: rules,
+                tolerance_minutes: toleranceMinutes,
+                created_at: currentConfig ? currentConfig.created_at : new Date().toISOString(),
+                updated_at: new Date().toISOString()
+            };
+        }
+        
+        function validateFormData(data) {
+            if (!data.group_name.trim()) {
+                showAlert('请输入班组名称', 'error');
+                return false;
+            }
+            
+            for (let i = 0; i < data.rules.length; i++) {
+                const rule = data.rules[i];
+                if (!rule.name.trim()) {
+                    showAlert(`第${i+1}个时间段名称不能为空`, 'error');
+                    return false;
+                }
+                
+                if (rule.start_time >= rule.end_time) {
+                    showAlert(`第${i+1}个时间段的开始时间必须小于结束时间`, 'error');
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+        
+        function showAlert(message, type) {
+            const container = document.getElementById('alert-container');
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            
+            container.innerHTML = `
+                <div class="alert ${alertClass}">
+                    ${message}
+                </div>
+            `;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    container.innerHTML = '';
+                }, 3000);
+            }
+        }
+        
+        function resetForm() {
+            if (confirm('确定要重置表单吗？所有未保存的修改将丢失。')) {
+                if (currentConfig) {
+                    populateForm(currentConfig);
+                } else {
+                    loadPreset('three');
+                }
+                document.getElementById('alert-container').innerHTML = '';
+            }
+        }
+    </script>
+</body>
+</html>
